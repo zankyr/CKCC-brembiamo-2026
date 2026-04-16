@@ -1,0 +1,406 @@
+const initialParticipants = [
+  { id: 1, name: "Pante", hasReplied: false, fromClub: false, isRace: false, clubKayaks: 0, hasCar: false, carPeople: 0, carKayaks: 0, notes: "" },
+  { id: 2, name: "Marco stagista", hasReplied: false, fromClub: false, isRace: false, clubKayaks: 0, hasCar: false, carPeople: 0, carKayaks: 0, notes: "" },
+  { id: 3, name: "Marta", hasReplied: true, fromClub: true, isRace: false, clubKayaks: 0, hasCar: false, carPeople: 0, carKayaks: 0, notes: "" },
+  { id: 4, name: "FraZanchi", hasReplied: false, fromClub: false, isRace: false, clubKayaks: 0, hasCar: false, carPeople: 0, carKayaks: 0, notes: "" },
+  { id: 5, name: "Sara", hasReplied: true, fromClub: true, isRace: false, clubKayaks: 1, hasCar: false, carPeople: 0, carKayaks: 0, notes: "" },
+  { id: 6, name: "Crazy", hasReplied: true, fromClub: false, isRace: true, clubKayaks: 0, hasCar: false, carPeople: 0, carKayaks: 0, notes: "" },
+  { id: 7, name: "Paolo", hasReplied: false, fromClub: false, isRace: false, clubKayaks: 0, hasCar: false, carPeople: 0, carKayaks: 0, notes: "" },
+  { id: 8, name: "JC", hasReplied: true, fromClub: true, isRace: false, clubKayaks: 0, hasCar: true, carPeople: 5, carKayaks: 4, notes: "" },
+  { id: 9, name: "Matteo R", hasReplied: true, fromClub: true, isRace: false, clubKayaks: 1, hasCar: false, carPeople: 0, carKayaks: 0, notes: "" },
+  { id: 10, name: "Luigi", hasReplied: true, fromClub: true, isRace: false, clubKayaks: 1, hasCar: true, carPeople: 3, carKayaks: 3, notes: "" },
+  { id: 11, name: "Ale Gorla", hasReplied: true, fromClub: false, isRace: true, clubKayaks: 0, hasCar: false, carPeople: 0, carKayaks: 0, notes: "" },
+  { id: 12, name: "Ciocca", hasReplied: true, fromClub: true, isRace: false, clubKayaks: 0, hasCar: true, carPeople: 5, carKayaks: 4, notes: "" },
+  { id: 13, name: "ET", hasReplied: true, fromClub: true, isRace: false, clubKayaks: 0, hasCar: true, carPeople: 5, carKayaks: 4, notes: "" },
+  { id: 14, name: "Mauro", hasReplied: false, fromClub: false, isRace: false, clubKayaks: 0, hasCar: false, carPeople: 0, carKayaks: 0, notes: "" },
+  { id: 15, name: "Silva the PRESIDENT", hasReplied: false, fromClub: false, isRace: false, clubKayaks: 0, hasCar: false, carPeople: 0, carKayaks: 0, notes: "" },
+  { id: 16, name: "Fabietto", hasReplied: false, fromClub: false, isRace: false, clubKayaks: 0, hasCar: false, carPeople: 0, carKayaks: 0, notes: "" },
+  { id: 17, name: "Monica", hasReplied: false, fromClub: false, isRace: false, clubKayaks: 0, hasCar: false, carPeople: 0, carKayaks: 0, notes: "" },
+  { id: 18, name: "Matteo A", hasReplied: true, fromClub: true, isRace: false, clubKayaks: 0, hasCar: true, carPeople: 4, carKayaks: 4, notes: "" },
+  { id: 19, name: "Giuseppe", hasReplied: true, fromClub: true, isRace: false, clubKayaks: 0, hasCar: true, carPeople: 4, carKayaks: 4, notes: "0 bidoni" },
+  { id: 20, name: "Max", hasReplied: true, fromClub: true, isRace: false, clubKayaks: 1, hasCar: true, carPeople: 2, carKayaks: 2, notes: "" },
+  { id: 21, name: "Claudia", hasReplied: true, fromClub: true, isRace: false, clubKayaks: 1, hasCar: false, carPeople: 0, carKayaks: 0, notes: "" },
+  { id: 22, name: "Roberto Roma", hasReplied: true, fromClub: true, isRace: false, clubKayaks: 0, hasCar: true, carPeople: 2, carKayaks: 1, notes: "" },
+  { id: 23, name: "Annette", hasReplied: false, fromClub: false, isRace: false, clubKayaks: 0, hasCar: false, carPeople: 0, carKayaks: 0, notes: "" },
+  { id: 24, name: "Lambez", hasReplied: false, fromClub: false, isRace: false, clubKayaks: 0, hasCar: false, carPeople: 0, carKayaks: 0, notes: "" },
+  { id: 25, name: "Doc", hasReplied: false, fromClub: false, isRace: false, clubKayaks: 0, hasCar: false, carPeople: 0, carKayaks: 0, notes: "" },
+  { id: 26, name: "Ale Rouge", hasReplied: false, fromClub: false, isRace: false, clubKayaks: 0, hasCar: false, carPeople: 0, carKayaks: 0, notes: "" },
+  { id: 27, name: "RichiZ", hasReplied: false, fromClub: false, isRace: false, clubKayaks: 0, hasCar: false, carPeople: 0, carKayaks: 0, notes: "" },
+  { id: 28, name: "Fabione", hasReplied: true, fromClub: true, isRace: false, clubKayaks: 0, hasCar: true, carPeople: 4, carKayaks: 4, notes: "" },
+  { id: 29, name: "dottora X2", hasReplied: true, fromClub: false, isRace: false, clubKayaks: 0, hasCar: false, carPeople: 0, carKayaks: 0, notes: "x2" },
+  { id: 30, name: "Tommaso", hasReplied: false, fromClub: false, isRace: false, clubKayaks: 0, hasCar: false, carPeople: 0, carKayaks: 0, notes: "" },
+];
+
+const storageKey = "kayak-team-board-demo";
+const elements = {
+  participantList: document.querySelector("#participant-list"),
+  boardList: document.querySelector("#board-list"),
+  boardFooter: document.querySelector("#board-footer"),
+  summaryGrid: document.querySelector("#summary-grid"),
+  searchInput: document.querySelector("#search-input"),
+  participantForm: document.querySelector("#participant-form"),
+  formTitle: document.querySelector("#form-title"),
+  fromClub: document.querySelector("#from-club"),
+  isRace: document.querySelector("#is-race"),
+  clubKayaks: document.querySelector("#club-kayaks"),
+  clubKayaksField: document.querySelector("#club-kayaks-field"),
+  hasCar: document.querySelector("#has-car"),
+  carPeople: document.querySelector("#car-people"),
+  carPeopleField: document.querySelector("#car-people-field"),
+  carKayaks: document.querySelector("#car-kayaks"),
+  carKayaksField: document.querySelector("#car-kayaks-field"),
+  notes: document.querySelector("#notes"),
+  closeForm: document.querySelector("#close-form"),
+  resetPerson: document.querySelector("#reset-person"),
+  exportOutput: document.querySelector("#export-output"),
+  copyExport: document.querySelector("#copy-export"),
+  exportWhatsapp: document.querySelector("#export-whatsapp"),
+  scrollToForm: document.querySelector("#scroll-to-form"),
+  storageBadge: document.querySelector("#storage-badge"),
+};
+
+let participants = loadParticipants();
+let activeParticipantId = null;
+let filterText = "";
+
+render();
+
+elements.searchInput.addEventListener("input", (event) => {
+  filterText = event.target.value.trim().toLowerCase();
+  renderParticipantList();
+});
+
+elements.participantForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (activeParticipantId === null) return;
+
+  participants = participants.map((person) => {
+    if (person.id !== activeParticipantId) return person;
+    return {
+      ...person,
+      hasReplied: true,
+      fromClub: parseTriState(elements.fromClub.value),
+      isRace: parseTriState(elements.isRace.value),
+      clubKayaks: normalizeNumber(elements.clubKayaks.value),
+      hasCar: elements.hasCar.value === "yes",
+      carPeople: normalizeNumber(elements.carPeople.value),
+      carKayaks: normalizeNumber(elements.carKayaks.value),
+      notes: elements.notes.value.trim(),
+    };
+  });
+
+  saveParticipants();
+  render();
+});
+
+elements.closeForm.addEventListener("click", () => {
+  activeParticipantId = null;
+  renderParticipantList();
+  renderForm();
+});
+
+elements.resetPerson.addEventListener("click", () => {
+  if (activeParticipantId === null) return;
+  const initial = initialParticipants.find((person) => person.id === activeParticipantId);
+  participants = participants.map((person) => (person.id === activeParticipantId ? { ...initial } : person));
+  saveParticipants();
+  render();
+});
+
+elements.copyExport.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(elements.exportOutput.value);
+    elements.copyExport.textContent = "Copiato";
+    window.setTimeout(() => {
+      elements.copyExport.textContent = "Copia testo";
+    }, 1400);
+  } catch (error) {
+    elements.copyExport.textContent = "Copia non disponibile";
+  }
+});
+
+elements.exportWhatsapp.addEventListener("click", () => {
+  document.querySelector(".export-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+elements.scrollToForm.addEventListener("click", () => {
+  document.querySelector("#editor-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+  elements.searchInput.focus();
+});
+
+elements.fromClub.addEventListener("change", () => {
+  updateConditionalFields();
+});
+
+elements.hasCar.addEventListener("change", () => {
+  updateConditionalFields();
+});
+
+function render() {
+  renderSummary();
+  renderParticipantList();
+  renderBoard();
+  renderForm();
+  renderExport();
+  renderStorageBadge();
+}
+
+function renderSummary() {
+  const totals = participants.reduce(
+    (accumulator, person) => {
+      accumulator.total += 1;
+      if (person.hasReplied) accumulator.replied += 1;
+      if (person.fromClub === true) accumulator.fromClub += 1;
+      if (person.isRace === true) accumulator.race += 1;
+      accumulator.clubKayaks += person.clubKayaks;
+      if (person.hasCar) {
+        accumulator.cars += 1;
+        accumulator.carPeople += person.carPeople;
+        accumulator.carKayaks += person.carKayaks;
+      }
+      return accumulator;
+    },
+    { total: 0, replied: 0, fromClub: 0, race: 0, clubKayaks: 0, cars: 0, carPeople: 0, carKayaks: 0 }
+  );
+
+  const cards = [
+    { label: "Partecipanti", value: totals.total },
+    { label: "Hanno risposto", value: totals.replied },
+    { label: "Partono dal club", value: totals.fromClub },
+    { label: "Fanno gara", value: totals.race },
+    { label: "Canoe richieste al club", value: totals.clubKayaks },
+    { label: "Auto disponibili", value: totals.cars },
+    { label: "Posti totali", value: totals.carPeople },
+    { label: "Kayak caricabili", value: totals.carKayaks },
+  ];
+
+  elements.summaryGrid.innerHTML = cards
+    .map(
+      (card) => `
+        <article class="summary-card">
+          <span>${card.label}</span>
+          <strong>${card.value}</strong>
+        </article>
+      `
+    )
+    .join("");
+}
+
+function renderParticipantList() {
+  const filtered = participants.filter((person) => person.name.toLowerCase().includes(filterText));
+  elements.participantList.innerHTML = filtered
+    .map((person) => {
+      const activeClass = person.id === activeParticipantId ? "active" : "";
+      return `
+        <button type="button" class="participant-card ${activeClass}" data-person-id="${person.id}">
+          <strong>${withNumber(person.id)} ${person.name}</strong>
+          <small>${buildParticipantHint(person)}</small>
+          <div class="participant-meta">${renderChips(person)}</div>
+        </button>
+      `;
+    })
+    .join("");
+
+  elements.participantList.querySelectorAll("[data-person-id]").forEach((button) => {
+    button.addEventListener("click", () => {
+      activeParticipantId = Number(button.dataset.personId);
+      renderParticipantList();
+      renderForm();
+      elements.participantForm.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+}
+
+function renderBoard() {
+  const totals = participants.reduce(
+    (accumulator, person) => {
+      if (person.hasReplied) accumulator.replied += 1;
+      if (person.fromClub === true) accumulator.fromClub += 1;
+      if (person.isRace === true) accumulator.race += 1;
+      accumulator.clubKayaks += person.clubKayaks;
+      if (person.hasCar) {
+        accumulator.cars += 1;
+        accumulator.carPeople += person.carPeople;
+        accumulator.carKayaks += person.carKayaks;
+      }
+      return accumulator;
+    },
+    { replied: 0, fromClub: 0, race: 0, clubKayaks: 0, cars: 0, carPeople: 0, carKayaks: 0 }
+  );
+
+  elements.boardList.innerHTML = participants
+    .map(
+      (person) => `
+        <tr class="${person.hasReplied ? "" : "unreplied-row"}">
+          <td>${withNumber(person.id)}</td>
+          <td class="board-name">${person.name}</td>
+          <td>
+            <span class="table-badge ${person.hasReplied ? "replied" : "unreplied"}">
+              ${person.hasReplied ? "Ha risposto" : "Non ha risposto"}
+            </span>
+          </td>
+          <td>${person.hasReplied ? (person.fromClub ? "Si" : "No") : "-"}</td>
+          <td>${person.hasReplied ? (person.isRace ? "Si" : "No") : "-"}</td>
+          <td>${person.hasReplied ? person.clubKayaks : "-"}</td>
+          <td>${person.hasReplied ? (person.hasCar ? "Si" : "No") : "-"}</td>
+          <td>${person.hasReplied && person.hasCar ? person.carPeople : "-"}</td>
+          <td>${person.hasReplied && person.hasCar ? person.carKayaks : "-"}</td>
+          <td class="muted-cell">${person.notes || "-"}</td>
+        </tr>
+      `
+    )
+    .join("");
+
+  elements.boardFooter.innerHTML = `
+    <tr>
+      <td colspan="2">Totale</td>
+      <td>${totals.replied}/${participants.length}</td>
+      <td>${totals.fromClub}</td>
+      <td>${totals.race}</td>
+      <td>${totals.clubKayaks}</td>
+      <td>${totals.cars}</td>
+      <td>${totals.carPeople}</td>
+      <td>${totals.carKayaks}</td>
+      <td>-</td>
+    </tr>
+  `;
+}
+
+function renderForm() {
+  if (activeParticipantId === null) {
+    elements.participantForm.classList.add("hidden");
+    return;
+  }
+
+  const person = participants.find((entry) => entry.id === activeParticipantId);
+  if (!person) return;
+
+  elements.participantForm.classList.remove("hidden");
+  elements.formTitle.textContent = `${withNumber(person.id)} ${person.name}`;
+  elements.fromClub.value = formatTriState(person.fromClub);
+  elements.isRace.value = formatTriState(person.isRace);
+  elements.clubKayaks.value = person.clubKayaks;
+  elements.hasCar.value = person.hasCar ? "yes" : "no";
+  elements.carPeople.value = person.carPeople;
+  elements.carKayaks.value = person.carKayaks;
+  elements.notes.value = person.notes;
+  updateConditionalFields();
+}
+
+function renderExport() {
+  const header = [
+    "Di seguito la lista dei partecipanti da integrare in base a quanto indicato sopra.",
+    "@Luca Zucchetti ...in totale a oggi siamo..",
+    "PFV SOLO CHI FA GARA LO INDICHI.. e rinvia elenco",
+    "SOLO SOLO PER CHI PARTIRA DAL CLUB lo indichi e rinvii l'elenco.",
+  ];
+
+  const lines = participants.map((person) => {
+    const description = describePerson(person, true);
+    return description ? `${withNumber(person.id)} ${person.name}: ${description}` : `${withNumber(person.id)} ${person.name}`;
+  });
+  elements.exportOutput.value = [...header, ...lines].join("\n");
+}
+
+function renderStorageBadge() {
+  elements.storageBadge.textContent = hasLocalStorage() ? "Demo locale" : "Memoria temporanea";
+}
+
+function renderChips(person) {
+  const chips = [];
+  chips.push(chip(person.hasReplied ? "Ha risposto" : "Non ha risposto"));
+  if (person.fromClub === true) chips.push(chip("Club"));
+  if (person.hasReplied && person.fromClub === false) chips.push(chip("No club"));
+  if (person.isRace === true) chips.push(chip("Gara"));
+  if (person.hasReplied && person.isRace === false) chips.push(chip("No gara"));
+  if (person.clubKayaks > 0) chips.push(chip(`${person.clubKayaks} KClub`));
+  if (person.hasCar) chips.push(chip(`Auto ${person.carPeople}P ${person.carKayaks}K`));
+  return chips.join("");
+}
+
+function chip(text) {
+  return `<span class="chip">${text}</span>`;
+}
+
+function buildParticipantHint(person) {
+  if (!person.hasReplied) return "Non ha ancora risposto al messaggio.";
+  if (person.fromClub === true) return "Aggiorna partenza, canoa e trasporto.";
+  if (person.hasCar) return "Aggiorna i posti auto disponibili.";
+  if (person.isRace === true) return "Controlla che la gara sia indicata.";
+  return "Apri la scheda e compila solo se serve.";
+}
+
+function describePerson(person, compact = false) {
+  if (!person.hasReplied && compact) return "";
+
+  const parts = [];
+
+  if (person.fromClub === true) parts.push("Club");
+  if (person.fromClub === false && !compact) parts.push("No Club");
+  if (person.isRace === true) parts.push("GARA");
+  if (person.isRace === false && !compact) parts.push("No gara");
+  if (person.hasCar) parts.push(`A; ${person.carPeople} P; ${person.carKayaks} K`);
+  if (person.clubKayaks > 0 || !compact) parts.push(`${person.clubKayaks} KClub`);
+  if (person.notes) parts.push(person.notes);
+
+  return parts.join("; ") || "Non ancora aggiornato";
+}
+
+function loadParticipants() {
+  if (!hasLocalStorage()) return initialParticipants.map((person) => ({ ...person }));
+
+  try {
+    const saved = window.localStorage.getItem(storageKey);
+    if (!saved) return initialParticipants.map((person) => ({ ...person }));
+    const parsed = JSON.parse(saved);
+    return initialParticipants.map((person) => {
+      const match = parsed.find((entry) => entry.id === person.id);
+      return match ? { ...person, ...match } : { ...person };
+    });
+  } catch (error) {
+    return initialParticipants.map((person) => ({ ...person }));
+  }
+}
+
+function saveParticipants() {
+  if (!hasLocalStorage()) return;
+  window.localStorage.setItem(storageKey, JSON.stringify(participants));
+}
+
+function hasLocalStorage() {
+  try {
+    return typeof window.localStorage !== "undefined";
+  } catch (error) {
+    return false;
+  }
+}
+
+function withNumber(id) {
+  return String(id).padStart(2, "0");
+}
+
+function normalizeNumber(value) {
+  const number = Number(value);
+  return Number.isFinite(number) && number >= 0 ? number : 0;
+}
+
+function parseTriState(value) {
+  if (value === "yes") return true;
+  if (value === "no") return false;
+  return null;
+}
+
+function formatTriState(value) {
+  if (value === true) return "yes";
+  if (value === false) return "no";
+  return "unknown";
+}
+
+function updateConditionalFields() {
+  const fromClub = elements.fromClub.value;
+  const hasCar = elements.hasCar.value;
+
+  elements.clubKayaksField.classList.toggle("hidden-field", fromClub === "no");
+  elements.carPeopleField.classList.toggle("hidden-field", hasCar !== "yes");
+  elements.carKayaksField.classList.toggle("hidden-field", hasCar !== "yes");
+}

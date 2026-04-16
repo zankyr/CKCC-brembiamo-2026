@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kayak Team Board | Raduno Brembo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow">Raduno Brembo</p>
+            <h1>Organizzare gli equipaggi senza piu copia-incolla</h1>
+            <p class="hero-text">
+              Ogni partecipante apre la pagina, seleziona il proprio nome e aggiorna solo le
+              poche informazioni che servono davvero. Nessun account, nessuna installazione,
+              nessuna procedura complicata.
+            </p>
+          <div class="hero-actions">
+            <button id="scroll-to-form" class="primary-button">Aggiorna la mia scheda</button>
+            <button id="export-whatsapp" class="secondary-button">Genera testo WhatsApp</button>
+          </div>
+        </div>
+        <aside class="notice-card">
+          <h2>Versione MVP</h2>
+          <p>
+            Questa demo funziona subito anche come sito statico. In modalita demo salva i dati
+            solo nel browser corrente.
+          </p>
+          <p>
+            Per usarla davvero in squadra online fino a fine evento conviene collegare un
+            database condiviso leggero, senza login, e chiuderlo dopo domenica.
+          </p>
+        </aside>
+      </header>
+
+      <main class="layout">
+        <section class="panel editor-panel" id="editor-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="section-kicker">Passo 1</p>
+              <h2>Trova il tuo nome</h2>
+              <p class="panel-intro">
+                Apri la tua scheda, aggiorna le poche informazioni utili, poi hai finito.
+              </p>
+            </div>
+            <span id="storage-badge" class="storage-badge">Demo locale</span>
+          </div>
+
+          <label class="search-field">
+            <span>Cerca il tuo nome</span>
+            <input id="search-input" type="search" placeholder="Es. Luca, Marta, Giuseppe" />
+          </label>
+
+          <div id="participant-list" class="participant-list" aria-live="polite"></div>
+
+          <form id="participant-form" class="participant-form hidden">
+            <div class="form-header">
+              <div>
+                <p class="section-kicker">Passo 2</p>
+                <h3 id="form-title">Aggiorna partecipante</h3>
+                <p class="panel-intro">Compila solo quello che ti riguarda.</p>
+              </div>
+              <button type="button" id="close-form" class="ghost-button">Chiudi</button>
+            </div>
+
+            <div class="field-grid">
+              <label class="field">
+                <span>Parti dal club?</span>
+                <select id="from-club">
+                  <option value="unknown">Non indicato</option>
+                  <option value="yes">Si</option>
+                  <option value="no">No</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Fa gara?</span>
+                <select id="is-race">
+                  <option value="unknown">Non indicato</option>
+                  <option value="yes">Si</option>
+                  <option value="no">No</option>
+                </select>
+              </label>
+
+              <label class="field" id="club-kayaks-field">
+                <span>Ti serve una canoa del club?</span>
+                <input id="club-kayaks" type="number" min="0" max="9" step="1" />
+              </label>
+
+              <label class="field">
+                <span>Metti a disposizione la tua auto?</span>
+                <select id="has-car">
+                  <option value="no">No</option>
+                  <option value="yes">Si</option>
+                </select>
+              </label>
+
+              <label class="field" id="car-people-field">
+                <span>Persone trasportabili totali</span>
+                <input id="car-people" type="number" min="0" max="9" step="1" />
+              </label>
+
+              <label class="field" id="car-kayaks-field">
+                <span>Kayak trasportabili totali</span>
+                <input id="car-kayaks" type="number" min="0" max="9" step="1" />
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Note brevi</span>
+              <input id="notes" type="text" maxlength="120" placeholder="Es. 0 bidoni, arrivo tardi, x2" />
+            </label>
+
+            <div class="form-actions">
+              <button type="submit" class="primary-button">Salva aggiornamento</button>
+              <button type="button" id="reset-person" class="secondary-button">Ripristina dati iniziali</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel summary-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="section-kicker">Riepilogo</p>
+              <h2>Situazione del gruppo</h2>
+              <p class="panel-intro">Questa parte serve soprattutto a chi sta coordinando.</p>
+            </div>
+          </div>
+          <div id="summary-grid" class="summary-grid"></div>
+        </section>
+
+        <section class="panel board-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="section-kicker">Elenco</p>
+              <h2>Tabellone partecipanti</h2>
+              <p class="panel-intro">Vista rapida di tutte le schede aggiornate.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="board-table">
+              <thead>
+                <tr>
+                  <th>N.</th>
+                  <th>Nome</th>
+                  <th>Risposta</th>
+                  <th>Club</th>
+                  <th>Gara</th>
+                  <th>KClub</th>
+                  <th>Auto</th>
+                  <th>Posti</th>
+                  <th>Kayak</th>
+                  <th>Note</th>
+                </tr>
+              </thead>
+              <tbody id="board-list"></tbody>
+              <tfoot id="board-footer"></tfoot>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel export-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="section-kicker">Condivisione</p>
+              <h2>Messaggio pronto da inviare</h2>
+            </div>
+            <button id="copy-export" class="ghost-button">Copia testo</button>
+          </div>
+          <textarea id="export-output" readonly></textarea>
+        </section>
+      </main>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
