@@ -8,10 +8,11 @@ Simple static web app to coordinate a kayak team with a much easier flow than ed
 - Shows only the few fields that matter: club departure, race, club kayak need, car availability, seats, kayak capacity, notes.
 - Builds a ready-to-send WhatsApp summary from the latest state.
 - Works as a plain static site with no build step.
+- Can run in local demo mode or with a shared Supabase backend.
 
 ## Important limitation
 
-This repository currently ships in `demo locale` mode:
+This repository currently ships in `demo locale` mode until you fill `config.js`:
 
 - data is saved in the browser via `localStorage`
 - changes are **not shared** between different people or devices
@@ -70,6 +71,34 @@ Because this app only needs to live until Sunday, April 19, 2026, I would keep i
 3. skip login entirely
 4. after the event, disable or delete the Supabase project
 
+## Supabase setup
+
+1. Create a new Supabase project.
+2. Open the SQL Editor.
+3. Run the script in `supabase-setup.sql`.
+4. Open `config.js`.
+5. Fill:
+
+```js
+window.KAYAK_APP_CONFIG = {
+  supabaseUrl: "https://YOUR_PROJECT.supabase.co",
+  supabaseAnonKey: "YOUR_SUPABASE_ANON_KEY",
+};
+```
+
+6. Commit and push `config.js`.
+7. Publish the repo with GitHub Pages.
+
+When `config.js` is empty, the app falls back to browser-local demo storage.
+
+## Security note
+
+This setup intentionally allows anonymous reads and updates because the site is temporary and has no login.
+
+- Use only the Supabase `anon` key in `config.js`
+- Never expose the `service_role` key in the frontend
+- Delete or pause the Supabase project after the event
+
 ## Suggested next product step
 
 After validating this UI with the team, the next implementation step should be:
@@ -80,4 +109,35 @@ After validating this UI with the team, the next implementation step should be:
 
 ## Local preview
 
-Because this is a static app, you can open `index.html` directly in the browser or serve the folder with any simple static server.
+Because this project may load external resources and browser APIs, it is better to run it through a tiny local web server instead of opening `index.html` with `file://`.
+
+From the project folder:
+
+```bash
+chmod +x serve-local.sh
+./serve-local.sh
+```
+
+Or with `make`:
+
+```bash
+make serve
+```
+
+Then open:
+
+```text
+http://localhost:8000
+```
+
+You can also choose another port:
+
+```bash
+./serve-local.sh 8080
+```
+
+Or:
+
+```bash
+make serve PORT=8080
+```

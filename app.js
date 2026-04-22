@@ -32,6 +32,14 @@ const initialParticipants = [
 ];
 
 const storageKey = "kayak-team-board-demo";
+const config = window.KAYAK_APP_CONFIG || {};
+const hasSupabaseConfig =
+  typeof config.supabaseUrl === "string" &&
+  typeof config.supabaseAnonKey === "string" &&
+  config.supabaseUrl &&
+  config.supabaseAnonKey;
+let supabase = null;
+
 const elements = {
   participantList: document.querySelector("#participant-list"),
   boardList: document.querySelector("#board-list"),
@@ -57,40 +65,45 @@ const elements = {
   exportWhatsapp: document.querySelector("#export-whatsapp"),
   scrollToForm: document.querySelector("#scroll-to-form"),
   storageBadge: document.querySelector("#storage-badge"),
+  toggleScreenshotMode: document.querySelector("#toggle-screenshot-mode"),
 };
 
-let participants = loadParticipants();
+let participants = initialParticipants.map((person) => ({ ...person }));
 let activeParticipantId = null;
 let filterText = "";
+let storageMode = hasSupabaseConfig ? "connected" : "demo";
+let storageMessage = hasSupabaseConfig ? "Config Supabase trovata" : "Demo locale";
+let screenshotMode = false;
 
-render();
+bootstrap();
 
 elements.searchInput.addEventListener("input", (event) => {
   filterText = event.target.value.trim().toLowerCase();
   renderParticipantList();
 });
 
-elements.participantForm.addEventListener("submit", (event) => {
+elements.participantForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (activeParticipantId === null) return;
 
-  participants = participants.map((person) => {
-    if (person.id !== activeParticipantId) return person;
-    return {
-      ...person,
-      hasReplied: true,
-      fromClub: parseTriState(elements.fromClub.value),
-      isRace: parseTriState(elements.isRace.value),
-      clubKayaks: normalizeNumber(elements.clubKayaks.value),
-      hasCar: elements.hasCar.value === "yes",
-      carPeople: normalizeNumber(elements.carPeople.value),
-      carKayaks: normalizeNumber(elements.carKayaks.value),
-      notes: elements.notes.value.trim(),
-    };
-  });
+  const updatedParticipant = participants.find((person) => person.id === activeParticipantId);
+  if (!updatedParticipant) return;
 
-  saveParticipants();
+  const nextParticipant = {
+    ...updatedParticipant,
+    hasReplied: true,
+    fromClub: parseTriState(elements.fromClub.value),
+    isRace: parseTriState(elements.isRace.value),
+    clubKayaks: normalizeNumber(elements.clubKayaks.value),
+    hasCar: elements.hasCar.value === "yes",
+    carPeople: normalizeNumber(elements.carPeople.value),
+    carKayaks: normalizeNumber(elements.carKayaks.value),
+    notes: elements.notes.value.trim(),
+  };
+
+  participants = participants.map((person) => (person.id === activeParticipantId ? nextParticipant : person));
   render();
+  await persistParticipant(nextParticipant);
 });
 
 elements.closeForm.addEventListener("click", () => {
@@ -99,12 +112,12 @@ elements.closeForm.addEventListener("click", () => {
   renderForm();
 });
 
-elements.resetPerson.addEventListener("click", () => {
+elements.resetPerson.addEventListener("click", async () => {
   if (activeParticipantId === null) return;
   const initial = initialParticipants.find((person) => person.id === activeParticipantId);
   participants = participants.map((person) => (person.id === activeParticipantId ? { ...initial } : person));
-  saveParticipants();
   render();
+  await persistParticipant(initial);
 });
 
 elements.copyExport.addEventListener("click", async () => {
@@ -128,6 +141,12 @@ elements.scrollToForm.addEventListener("click", () => {
   elements.searchInput.focus();
 });
 
+elements.toggleScreenshotMode.addEventListener("click", () => {
+  screenshotMode = !screenshotMode;
+  document.body.classList.toggle("screenshot-mode", screenshotMode);
+  elements.toggleScreenshotMode.textContent = screenshotMode ? "Esci da screenshot" : "Modalita screenshot";
+});
+
 elements.fromClub.addEventListener("change", () => {
   updateConditionalFields();
 });
@@ -135,6 +154,32 @@ elements.fromClub.addEventListener("change", () => {
 elements.hasCar.addEventListener("change", () => {
   updateConditionalFields();
 });
+
+async function bootstrap() {
+  if (hasSupabaseConfig) {
+    const clientReady = await ensureSupabaseClient();
+
+    if (clientReady) {
+      supabase = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+      const remoteParticipants = await loadParticipantsFromSupabase();
+      if (remoteParticipants && remoteParticipants.length > 0) {
+        participants = remoteParticipants;
+      } else {
+        storageMode = "demo";
+        storageMessage = "Supabase vuoto, uso dati iniziali";
+        participants = loadParticipantsFromLocal();
+      }
+    } else {
+      storageMode = "demo";
+      storageMessage = "Supabase non caricato, uso demo locale";
+      participants = loadParticipantsFromLocal();
+    }
+  } else {
+    participants = loadParticipantsFromLocal();
+  }
+
+  render();
+}
 
 function render() {
   renderSummary();
@@ -146,23 +191,7 @@ function render() {
 }
 
 function renderSummary() {
-  const totals = participants.reduce(
-    (accumulator, person) => {
-      accumulator.total += 1;
-      if (person.hasReplied) accumulator.replied += 1;
-      if (person.fromClub === true) accumulator.fromClub += 1;
-      if (person.isRace === true) accumulator.race += 1;
-      accumulator.clubKayaks += person.clubKayaks;
-      if (person.hasCar) {
-        accumulator.cars += 1;
-        accumulator.carPeople += person.carPeople;
-        accumulator.carKayaks += person.carKayaks;
-      }
-      return accumulator;
-    },
-    { total: 0, replied: 0, fromClub: 0, race: 0, clubKayaks: 0, cars: 0, carPeople: 0, carKayaks: 0 }
-  );
-
+  const totals = getTotals();
   const cards = [
     { label: "Partecipanti", value: totals.total },
     { label: "Hanno risposto", value: totals.replied },
@@ -212,21 +241,7 @@ function renderParticipantList() {
 }
 
 function renderBoard() {
-  const totals = participants.reduce(
-    (accumulator, person) => {
-      if (person.hasReplied) accumulator.replied += 1;
-      if (person.fromClub === true) accumulator.fromClub += 1;
-      if (person.isRace === true) accumulator.race += 1;
-      accumulator.clubKayaks += person.clubKayaks;
-      if (person.hasCar) {
-        accumulator.cars += 1;
-        accumulator.carPeople += person.carPeople;
-        accumulator.carKayaks += person.carKayaks;
-      }
-      return accumulator;
-    },
-    { replied: 0, fromClub: 0, race: 0, clubKayaks: 0, cars: 0, carPeople: 0, carKayaks: 0 }
-  );
+  const totals = getTotals();
 
   elements.boardList.innerHTML = participants
     .map(
@@ -303,7 +318,9 @@ function renderExport() {
 }
 
 function renderStorageBadge() {
-  elements.storageBadge.textContent = hasLocalStorage() ? "Demo locale" : "Memoria temporanea";
+  elements.storageBadge.textContent = storageMessage;
+  elements.storageBadge.classList.remove("connected", "demo", "error");
+  elements.storageBadge.classList.add(storageMode);
 }
 
 function renderChips(person) {
@@ -334,7 +351,6 @@ function describePerson(person, compact = false) {
   if (!person.hasReplied && compact) return "";
 
   const parts = [];
-
   if (person.fromClub === true) parts.push("Club");
   if (person.fromClub === false && !compact) parts.push("No Club");
   if (person.isRace === true) parts.push("GARA");
@@ -346,7 +362,51 @@ function describePerson(person, compact = false) {
   return parts.join("; ") || "Non ancora aggiornato";
 }
 
-function loadParticipants() {
+async function loadParticipantsFromSupabase() {
+  if (!supabase) return null;
+
+  const { data, error } = await supabase
+    .from("participants")
+    .select("*")
+    .order("display_order", { ascending: true });
+
+  if (error) {
+    console.error("Supabase load failed", error);
+    return null;
+  }
+
+  if (!data || data.length === 0) {
+    return [];
+  }
+
+  storageMode = "connected";
+  storageMessage = "Supabase collegato";
+  return data.map(mapSupabaseRowToParticipant);
+}
+
+async function persistParticipant(participant) {
+  if (supabase) {
+    const payload = mapParticipantToSupabaseRow(participant);
+    const { error } = await supabase.from("participants").update(payload).eq("id", participant.id);
+    if (error) {
+      console.error("Supabase save failed", error);
+      storageMode = "error";
+      storageMessage = "Errore salvataggio";
+      saveParticipantsToLocal();
+      renderStorageBadge();
+      return;
+    }
+
+    storageMode = "connected";
+    storageMessage = "Salvato su Supabase";
+    renderStorageBadge();
+    return;
+  }
+
+  saveParticipantsToLocal();
+}
+
+function loadParticipantsFromLocal() {
   if (!hasLocalStorage()) return initialParticipants.map((person) => ({ ...person }));
 
   try {
@@ -362,9 +422,12 @@ function loadParticipants() {
   }
 }
 
-function saveParticipants() {
+function saveParticipantsToLocal() {
   if (!hasLocalStorage()) return;
   window.localStorage.setItem(storageKey, JSON.stringify(participants));
+  storageMode = "demo";
+  storageMessage = "Salvato in locale";
+  renderStorageBadge();
 }
 
 function hasLocalStorage() {
@@ -373,6 +436,56 @@ function hasLocalStorage() {
   } catch (error) {
     return false;
   }
+}
+
+function getTotals() {
+  return participants.reduce(
+    (accumulator, person) => {
+      accumulator.total += 1;
+      if (person.hasReplied) accumulator.replied += 1;
+      if (person.fromClub === true) accumulator.fromClub += 1;
+      if (person.isRace === true) accumulator.race += 1;
+      accumulator.clubKayaks += person.clubKayaks;
+      if (person.hasCar) {
+        accumulator.cars += 1;
+        accumulator.carPeople += person.carPeople;
+        accumulator.carKayaks += person.carKayaks;
+      }
+      return accumulator;
+    },
+    { total: 0, replied: 0, fromClub: 0, race: 0, clubKayaks: 0, cars: 0, carPeople: 0, carKayaks: 0 }
+  );
+}
+
+function mapSupabaseRowToParticipant(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    hasReplied: row.has_replied,
+    fromClub: row.from_club,
+    isRace: row.is_race,
+    clubKayaks: row.club_kayaks,
+    hasCar: row.has_car,
+    carPeople: row.car_people,
+    carKayaks: row.car_kayaks,
+    notes: row.notes || "",
+  };
+}
+
+function mapParticipantToSupabaseRow(person) {
+  return {
+    display_order: person.id,
+    name: person.name,
+    has_replied: person.hasReplied,
+    from_club: person.fromClub,
+    is_race: person.isRace,
+    club_kayaks: person.clubKayaks,
+    has_car: person.hasCar,
+    car_people: person.carPeople,
+    car_kayaks: person.carKayaks,
+    notes: person.notes,
+    updated_at: new Date().toISOString(),
+  };
 }
 
 function withNumber(id) {
@@ -387,13 +500,11 @@ function normalizeNumber(value) {
 function parseTriState(value) {
   if (value === "yes") return true;
   if (value === "no") return false;
-  return null;
+  return false;
 }
 
 function formatTriState(value) {
-  if (value === true) return "yes";
-  if (value === false) return "no";
-  return "unknown";
+  return value === true ? "yes" : "no";
 }
 
 function updateConditionalFields() {
@@ -403,4 +514,28 @@ function updateConditionalFields() {
   elements.clubKayaksField.classList.toggle("hidden-field", fromClub === "no");
   elements.carPeopleField.classList.toggle("hidden-field", hasCar !== "yes");
   elements.carKayaksField.classList.toggle("hidden-field", hasCar !== "yes");
+}
+
+async function ensureSupabaseClient() {
+  if (typeof window.supabase !== "undefined") return true;
+
+  const existingScript = document.querySelector('script[data-supabase-client="true"]');
+  if (existingScript) {
+    return new Promise((resolve) => {
+      existingScript.addEventListener("load", () => resolve(typeof window.supabase !== "undefined"), { once: true });
+      existingScript.addEventListener("error", () => resolve(false), { once: true });
+      window.setTimeout(() => resolve(typeof window.supabase !== "undefined"), 4000);
+    });
+  }
+
+  return new Promise((resolve) => {
+    const script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+    script.async = true;
+    script.dataset.supabaseClient = "true";
+    script.onload = () => resolve(typeof window.supabase !== "undefined");
+    script.onerror = () => resolve(false);
+    document.head.appendChild(script);
+    window.setTimeout(() => resolve(typeof window.supabase !== "undefined"), 4000);
+  });
 }

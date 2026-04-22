@@ -32,6 +32,10 @@ body {
     linear-gradient(180deg, #f7f2e9 0%, #f2ebdd 100%);
 }
 
+body.screenshot-mode {
+  background: #f6f1e8;
+}
+
 button,
 input,
 select,
@@ -155,6 +159,21 @@ h1 {
   color: var(--brand-dark);
   font-weight: 700;
   font-size: 0.92rem;
+}
+
+.storage-badge.connected {
+  background: rgba(47, 107, 84, 0.12);
+  color: var(--green);
+}
+
+.storage-badge.demo {
+  background: var(--bg-accent);
+  color: var(--brand-dark);
+}
+
+.storage-badge.error {
+  background: rgba(180, 72, 32, 0.12);
+  color: #9c3f1c;
 }
 
 .summary-grid {
@@ -298,6 +317,33 @@ textarea:focus {
   background: var(--surface-strong);
 }
 
+body.screenshot-mode .hero,
+body.screenshot-mode .editor-panel,
+body.screenshot-mode .summary-panel,
+body.screenshot-mode .export-panel {
+  display: none;
+}
+
+body.screenshot-mode .page-shell {
+  width: min(1480px, calc(100vw - 24px));
+  padding-top: 20px;
+}
+
+body.screenshot-mode .board-panel {
+  grid-column: span 2;
+  padding: 18px;
+}
+
+body.screenshot-mode .table-wrap {
+  max-height: none;
+  overflow: visible;
+  border-radius: 16px;
+}
+
+body.screenshot-mode .board-table {
+  min-width: 0;
+}
+
 .board-table {
   width: 100%;
   min-width: 860px;
@@ -415,6 +461,12 @@ textarea {
 
   .participant-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  body.screenshot-mode .page-shell {
+    width: min(100vw - 12px, 100%);
   }
 }
 
